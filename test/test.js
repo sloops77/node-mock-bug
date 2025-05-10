@@ -1,5 +1,7 @@
 const {describe, it, mock} = require("node:test");
 const assert = require("node:assert");
+const {nanoid} = require("nanoid");
+const {add} = require("../example-package");
 
 class Network {
   static from(chainId) {
@@ -41,6 +43,26 @@ describe('nanoid', () => {
   it('mocking works for esm', async () => {
     const {nanoid} = await import('nanoid')
     assert.strictEqual(nanoid(), '1234');
+  })
+})
+
+mock.module('example-package', {
+  namedExports: {
+    add(x, y) {
+      return 1+x+y;
+    }
+  },
+});
+
+describe('example-package', () => {
+  it('mocking problem in cjs', () => {
+    const {add} = require('example-package')
+    assert.strictEqual(add(4,5), 10); // fails
+  })
+
+  it('mocking works for esm', async () => {
+    const {add} = await import('example-package');
+    assert.strictEqual(add(4,5), 10);
   })
 })
 
